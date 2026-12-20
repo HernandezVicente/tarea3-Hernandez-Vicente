@@ -23,11 +23,12 @@ class CatalogoLibros {
             if (in == null) {
                 throw new IllegalStateException("No se encontró libros.csv en el classpath");
             }
-            BufferedReader lector = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
-            lector.readLine(); // encabezado: codigo,titulo
-            String linea;
-            while ((linea = lector.readLine()) != null) {
-                codigos.add(linea.split(",", 2)[0].trim());
+            try (BufferedReader lector = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+                lector.lines()
+                        .skip(1) // omitir encabezado: codigo,titulo
+                        .map(linea -> linea.split(",", 2)[0].trim())
+                        .filter(codigo -> !codigo.isEmpty())
+                        .forEach(codigos::add);
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
